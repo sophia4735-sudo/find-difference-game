@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全台只有 1% 的人能通關</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top, #fff176, #ff8a00 45%, #2b0f00);
+      font-family: "Microsoft JhengHei", system-ui, sans-serif;
+      color: #23120b;
+      overflow: hidden;
+    }
+
+    .phone {
+      width: min(96vw, 460px);
+      height: min(94vh, 790px);
+      background: #fff8dc;
+      border: 8px solid #111;
+      border-radius: 38px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.42);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .status-bar {
+      height: 34px;
+      background: #111;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 18px;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+    }
+
+    .screen {
+      position: absolute;
+      top: 34px;
+      left: 0;
+      width: 100%;
+      height: calc(100% - 34px);
+      padding: 18px;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    #screen3 {
+      justify-content: flex-start;
+      padding-top: 24px;
+      padding-bottom: 24px;
+      overflow-y: auto;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .ad-bg {
+      background:
+        repeating-linear-gradient(45deg, rgba(255, 0, 0, 0.13), rgba(255, 0, 0, 0.13) 12px, transparent 12px, transparent 24px),
+        linear-gradient(180deg, #fff176, #ffb300);
+    }
+
+    .game-bg {
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255,255,255,0.8), transparent 20%),
+        linear-gradient(180deg, #fff7cf, #ffd166);
+    }
+
+    .dark-bg {
+      background: radial-gradient(circle, #222 0%, #000 75%);
+      color: white;
+    }
+
+    .final-bg {
+      background:
+        linear-gradient(rgba(255, 248, 220, 0.91), rgba(255, 248, 220, 0.98)),
+        repeating-linear-gradient(0deg, #f5e7c1, #f5e7c1 18px, #ead7aa 18px, #ead7aa 36px);
+      color: #2d2118;
+    }
+
+    h1 {
+      font-size: clamp(35px, 11vw, 58px);
+      line-height: 1.05;
+      margin-bottom: 18px;
+      font-weight: 1000;
+      color: #e60012;
+      text-shadow: 4px 4px 0 #fff, 7px 7px 0 #111;
+    }
+
+    h2 {
+      font-size: clamp(23px, 7vw, 38px);
+      line-height: 1.2;
+      margin-bottom: 10px;
+      font-weight: 1000;
+    }
+
+    p {
+      font-size: 16px;
+      line-height: 1.55;
+      font-weight: 700;
+      margin-bottom: 13px;
+    }
+
+    .small {
+      font-size: 13px;
+      opacity: 0.78;
+      line-height: 1.6;
+    }
+
+    .warning {
+      display: inline-block;
+      background: #e60012;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 900;
+      margin-bottom: 14px;
+      animation: flash 0.65s infinite alternate;
+    }
+
+    .btn {
+      border: none;
+      background: linear-gradient(180deg, #ff1f1f, #a60000);
+      color: white;
+      font-size: 20px;
+      font-weight: 1000;
+      padding: 14px 24px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 8px 0 #570000, 0 0 22px rgba(255, 0, 0, 0.5);
+      transition: 0.12s;
+      margin: 7px;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn:hover {
+      transform: translateY(3px) scale(1.02);
+      box-shadow: 0 5px 0 #570000, 0 0 24px rgba(255, 0, 0, 0.7);
+    }
+
+    .btn:active {
+      transform: translateY(8px);
+      box-shadow: none;
+    }
+
+    .btn.secondary {
+      background: linear-gradient(180deg, #222, #000);
+      box-shadow: 0 8px 0 #555;
+    }
+
+    .btn.final {
+      background: linear-gradient(180deg, #6b3f1d, #3b2310);
+      box-shadow: 0 8px 0 #1e1107;
+    }
+
+    .fake-card {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.88);
+      border: 4px solid #111;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 9px 9px 0 #111;
+      margin: 14px 0;
+    }
+
+    .floating-ad {
+      position: absolute;
+      background: #fff;
+      border: 2px solid #111;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: 4px 4px 0 #111;
+      animation: float 2.5s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    .ad1 { top: 74px; left: 10px; transform: rotate(-8deg); }
+    .ad2 { bottom: 92px; right: 12px; transform: rotate(8deg); animation-delay: 0.4s; }
+    .ad3 { top: 145px; right: 16px; transform: rotate(5deg); animation-delay: 0.8s; }
+
+    .game-head {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .level-badge,
+    .found-badge {
+      display: inline-block;
+      background: #111;
+      color: #fff;
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .timer-row {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    .timer-bar-wrap {
+      flex: 1;
+      height: 15px;
+      background: white;
+      border: 3px solid #111;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timer-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #00e676, #ffeb3b, #ff1744);
+      transition: width 0.2s linear;
+    }
+
+    .pictures {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 7px;
+    }
+
+    .panel-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .panel-label {
+      font-size: 13px;
+      font-weight: 1000;
+      background: #fff;
+      border: 2px solid #111;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .picture {
+      position: relative;
+      width: 100%;
+      height: 405px;
+      border: 4px solid #111;
+      border-radius: 20px;
+      box-shadow: 5px 5px 0 #111;
+      overflow: hidden;
+      background: linear-gradient(#9ee8ff 0 38%, #a6e66f 38% 100%);
+    }
+
+    .picture.night { background: linear-gradient(#191d4d 0 42%, #2f4b33 42% 100%); }
+    .picture.room { background: linear-gradient(#ffe7bd 0 62%, #c8844a 62% 100%); }
+    .picture.street { background: linear-gradient(#9ee8ff 0 32%, #dfc49a 32% 100%); }
+    .picture.shop { background: linear-gradient(#ffe5ef 0 54%, #d7f5ff 54% 100%); }
+
+    .obj {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      font-weight: 1000;
+      line-height: 1;
+    }
+
+    .emoji { font-size: 28px; }
+    .emoji.big { font-size: 39px; }
+    .emoji.small-e { font-size: 20px; }
+
+    .box {
+      width: 34px;
+      height: 34px;
+      border: 3px solid #111;
+      background: #fff;
+      border-radius: 8px;
+    }
+
+    .window {
+      width: 52px;
+      height: 42px;
+      border: 4px solid #111;
+      background: #bcecff;
+      border-radius: 8px;
+    }
+
+    .door {
+      width: 39px;
+      height: 72px;
+      border: 4px solid #111;
+      background: #8d5524;
+      border-radius: 9px 9px 0 0;
+    }
+
+    .sun {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #ffeb3b;
+      border: 3px solid #111;
+    }
+
+    .moon {
+      width: 39px;
+      height: 39px;
+      border-radius: 50%;
+      background: #fff8a8;
+      border: 3px solid #111;
+    }
+
+    .tree {
+      width: 36px;
+      height: 58px;
+    }
+
+    .tree::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #2fb344;
+      border: 3px solid #111;
+    }
+
+    .tree::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 30px;
+      background: #8d5524;
+      border: 3px solid #111;
+      border-radius: 4px;
+    }
+
+    .cloud {
+      width: 50px;
+      height: 24px;
+      background: #fff;
+      border: 3px solid #111;
+      border-radius: 999px;
+    }
+
+    .sign {
+      width: 62px;
+      height: 35px;
+      background: #fff;
+      border: 3px solid #111;
+      border-radius: 8px;
+      font-size: 12px;
+      padding-top: 7px;
+    }
+
+    .lamp {
+      width: 14px;
+      height: 72px;
+      background: #333;
+      border: 2px solid #111;
+      border-radius: 999px;
+    }
+
+    .lamp::before {
+      content: "";
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 32px;
+      height: 24px;
+      background: #ffe66d;
+      border: 3px solid #111;
+      border-radius: 14px 14px 6px 6px;
+    }
+
+    .shelf {
+      width: 90px;
+      height: 15px;
+      background: #8d5524;
+      border: 3px solid #111;
+      border-radius: 6px;
+    }
+
+    .poster {
+      width: 48px;
+      height: 66px;
+      background: #fff;
+      border: 3px solid #111;
+      border-radius: 7px;
+      font-size: 11px;
+      padding-top: 15px;
+    }
+
+    .spot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 4px solid transparent;
+      z-index: 8;
+      cursor: pointer;
+    }
+
+    .spot.found {
+      border-color: #e60012;
+      background: rgba(230, 0, 18, 0.14);
+      animation: pulse 0.7s infinite alternate;
+      pointer-events: none;
+    }
+
+    .hit-ring {
+      position: absolute;
+      border: 6px solid #e60012;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: ring 0.7s forwards ease-out;
+      z-index: 12;
+    }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      background: #111;
+      color: white;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-weight: 900;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 20;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      animation: toast 1s forwards;
+    }
+
+    .glitch {
+      font-size: clamp(34px, 10vw, 54px);
+      font-weight: 1000;
+      color: #fff;
+      text-shadow: 3px 0 #ff0055, -3px 0 #00fff2;
+      animation: glitch 0.7s infinite;
+    }
+
+    .noise {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255,255,255,0.16) 1px, transparent 1px);
+      background-size: 5px 5px;
+      opacity: 0.35;
+      pointer-events: none;
+      animation: noiseMove 0.2s infinite;
+    }
+
+    .final-title {
+      font-size: clamp(26px, 7vw, 36px);
+      line-height: 1.18;
+      color: #6b3f1d;
+      text-shadow: 3px 3px 0 #ffd166;
+      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+
+    #screen3 p {
+      font-size: 15px;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .info-box {
+      width: 100%;
+      background: #fff;
+      border: 3px solid #6b3f1d;
+      border-radius: 18px;
+      padding: 14px;
+      text-align: left;
+      font-weight: 800;
+      line-height: 1.65;
+      margin: 10px 0 12px;
+      box-shadow: 5px 5px 0 #d6b27a;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    #screen3 .btn {
+      font-size: 17px;
+      padding: 12px 20px;
+      margin: 6px;
+      box-shadow: 0 6px 0 #1e1107;
+      flex-shrink: 0;
+    }
+
+    #screen3 .btn.secondary {
+      box-shadow: 0 6px 0 #555;
+    }
+
+    .ig-link {
+      color: #6b3f1d;
+      font-weight: 1000;
+      text-decoration: underline;
+    }
+
+    @media (max-height: 720px) {
+      .picture { height: 340px; }
+      h2 { font-size: 24px; }
+      p { font-size: 14px; }
+    }
+
+    @keyframes flash {
+      from { transform: scale(1); filter: brightness(1); }
+      to { transform: scale(1.07); filter: brightness(1.4); }
+    }
+
+    @keyframes float {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -10px; }
+    }
+
+    @keyframes ring {
+      0% { transform: translate(-50%, -50%) scale(0.3); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1.35); opacity: 0; }
+    }
+
+    @keyframes pulse {
+      from { transform: translate(-50%, -50%) scale(1); }
+      to { transform: translate(-50%, -50%) scale(1.06); }
+    }
+
+    @keyframes toast {
+      0% { opacity: 0; transform: translate(-50%, 20px); }
+      18%, 75% { opacity: 1; transform: translate(-50%, 0); }
+      100% { opacity: 0; transform: translate(-50%, 20px); }
+    }
+
+    @keyframes glitch {
+      0% { transform: translate(0); }
+      20% { transform: translate(-3px, 3px); }
+      40% { transform: translate(3px, -3px); }
+      60% { transform: translate(-2px, -2px); }
+      80% { transform: translate(2px, 2px); }
+      100% { transform: translate(0); }
+    }
+
+    @keyframes noiseMove {
+      from { transform: translate(0, 0); }
+      to { transform: translate(5px, 5px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="status-bar">
+      <span>17:31</span>
+      <span>5G 100%</span>
+    </div>
+
+    <section class="screen active ad-bg" id="screen0">
+      <div class="floating-ad ad1">找出不同</div>
+      <div class="floating-ad ad2">通關有獎</div>
+      <div class="floating-ad ad3">只有 1%</div>
+      <span class="warning">超難眼力挑戰</span>
+      <h1>全台只有<br>1% 的人<br>能通關</h1>
+      <div class="fake-card">
+        <p>左右兩張圖看起來一樣，<br>但其實藏著不一樣的地方。</p>
+        <p class="small">玩法：請點「右邊圖片」中不同的位置。第五關通關即可解鎖神秘獎勵。</p>
+      </div>
+      <button class="btn" onclick="startGame()">開始挑戰</button>
+    </section>
+
+    <section class="screen game-bg" id="screen1">
+      <div class="game-head">
+        <span class="level-badge" id="levelBadge">第 1 關 / 共 5 關</span>
+        <span class="found-badge" id="foundBadge">0 / 3</span>
+      </div>
+      <h2 id="levelTitle">找出不同</h2>
+      <p id="levelHint">請點右邊圖片中不一樣的地方。</p>
+      <div class="timer-row">
+        <span>時間</span>
+        <div class="timer-bar-wrap"><div class="timer-bar" id="timerBar"></div></div>
+        <span id="timeText">45</span>
+      </div>
+      <div class="pictures">
+        <div class="panel-wrap">
+          <div class="panel-label">左圖</div>
+          <div class="picture" id="leftPic"></div>
+        </div>
+        <div class="panel-wrap">
+          <div class="panel-label">右圖</div>
+          <div class="picture" id="rightPic"></div>
+        </div>
+      </div>
+      <p class="small" style="margin-top:10px;">找不到可以亂點，但會扣時間。</p>
+      <div class="toast" id="toast">找到了！</div>
+    </section>
+
+    <section class="screen dark-bg" id="screen2">
+      <div class="noise"></div>
+      <div class="glitch">通關成功</div>
+      <p id="glitchText">正在載入神秘獎勵……</p>
+    </section>
+
+    <section class="screen final-bg" id="screen3">
+      <h2 class="final-title">恭喜你<br>成功被釣到了</h2>
+      <p>
+        你以為這只是找不同小遊戲。<br>
+        其實這是我們送給你的展覽邀請。
+      </p>
+      <div class="info-box">
+        <div>淡江大學資訊傳播學系第二十五屆畢業成果展</div>
+        <div>《倒帶前行》</div>
+        <br>
+        <div>校外展｜2026/5/22 – 5/24</div>
+        <div>時間｜11:00 – 19:00</div>
+        <div>地點｜剝皮寮歷史街區</div>
+        <div>門票｜免費參觀</div>
+        <br>
+        <div>IG｜<a class="ig-link" href="https://www.instagram.com/rewind.fwd/" target="_blank">@rewind.fwd</a></div>
+      </div>
+      <a class="btn final" href="https://www.instagram.com/rewind.fwd/" target="_blank">前往 IG 看更多</a>
+      <button class="btn secondary" onclick="shareText()">分享給下一個挑戰者</button>
+      <button class="btn secondary" onclick="restart()">再玩一次</button>
+      <p class="small">這不是詐騙，是一場展覽邀請。</p>
+    </section>
+  </div>
+
+  <script>
+    const screens = document.querySelectorAll(".screen");
+    const leftPic = document.getElementById("leftPic");
+    const rightPic = document.getElementById("rightPic");
+    const levelBadge = document.getElementById("levelBadge");
+    const foundBadge = document.getElementById("foundBadge");
+    const levelTitle = document.getElementById("levelTitle");
+    const levelHint = document.getElementById("levelHint");
+    const timerBar = document.getElementById("timerBar");
+    const timeText = document.getElementById("timeText");
+    const toast = document.getElementById("toast");
+    const glitchText = document.getElementById("glitchText");
+
+    const IG_URL = "https://www.instagram.com/rewind.fwd/";
+
+    const levels = [
+      {
+        title: "第 1 關：公園散步",
+        hint: "右邊圖片有 3 個地方不一樣。",
+        bg: "",
+        time: 48,
+        base: [
+          ["sun", 82, 12, 14], ["cloud", 28, 22, 22], ["cloud", 72, 29, 18],
+          ["tree", 18, 68, 18], ["tree", 78, 68, 18], ["emoji big", 50, 73, 26, "🐶"],
+          ["emoji", 38, 78, 22, "🦴"], ["sign", 50, 45, 20, "PARK"], ["emoji", 65, 82, 20, "🌷"]
+        ],
+        rightChanges: [
+          ["moon", 82, 12, 14], ["emoji", 38, 78, 22, "🎾"], ["sign", 50, 45, 20, "BARK"]
+        ],
+        spots: [[82,12,18], [38,78,18], [50,45,20]]
+      },
+      {
+        title: "第 2 關：半夜房間",
+        hint: "右邊圖片有 4 個地方不一樣。",
+        bg: "room",
+        time: 50,
+        base: [
+          ["window", 26, 24, 20], ["poster", 72, 25, 20, "WOW"], ["shelf", 50, 48, 20],
+          ["emoji", 34, 44, 18, "📚"], ["emoji", 52, 43, 18, "🧸"], ["emoji", 67, 43, 18, "🪴"],
+          ["emoji big", 47, 78, 26, "🛏️"], ["emoji", 77, 75, 22, "🧦"], ["emoji", 20, 78, 22, "🎧"]
+        ],
+        rightChanges: [
+          ["poster", 72, 25, 20, "WHY"], ["emoji", 52, 43, 18, "🐻"],
+          ["emoji", 77, 75, 22, "🧤"], ["emoji", 20, 78, 22, "🎮"]
+        ],
+        spots: [[72,25,18], [52,43,16], [77,75,18], [20,78,18]]
+      },
+      {
+        title: "第 3 關：夜晚街道",
+        hint: "右邊圖片有 4 個地方不一樣。",
+        bg: "night",
+        time: 45,
+        base: [
+          ["moon", 18, 14, 18], ["emoji small-e", 70, 14, 14, "⭐"], ["emoji small-e", 82, 22, 14, "⭐"],
+          ["lamp", 28, 64, 20], ["lamp", 73, 64, 20], ["door", 50, 70, 22],
+          ["sign", 50, 43, 20, "OPEN"], ["emoji", 18, 84, 20, "🧃"], ["emoji", 84, 84, 20, "🐈"]
+        ],
+        rightChanges: [
+          ["emoji small-e", 70, 14, 14, "🌟"], ["sign", 50, 43, 20, "NOPE"],
+          ["emoji", 18, 84, 20, "☕"], ["emoji", 84, 84, 20, "🐕"]
+        ],
+        spots: [[70,14,14], [50,43,21], [18,84,18], [84,84,18]]
+      },
+      {
+        title: "第 4 關：神秘商店",
+        hint: "右邊圖片有 5 個地方不一樣。",
+        bg: "shop",
+        time: 48,
+        base: [
+          ["sign", 50, 18, 20, "SALE"], ["shelf", 50, 38, 20], ["shelf", 50, 58, 20],
+          ["emoji", 25, 34, 18, "🍎"], ["emoji", 42, 34, 18, "🍌"], ["emoji", 62, 34, 18, "🍇"], ["emoji", 78, 34, 18, "🍊"],
+          ["emoji", 27, 54, 18, "🎁"], ["emoji", 45, 54, 18, "🧃"], ["emoji", 63, 54, 18, "🍪"], ["emoji", 80, 54, 18, "🧸"],
+          ["emoji big", 50, 82, 26, "🛒"]
+        ],
+        rightChanges: [
+          ["sign", 50, 18, 20, "SCAM"], ["emoji", 42, 34, 18, "🌽"],
+          ["emoji", 78, 34, 18, "🍋"], ["emoji", 63, 54, 18, "🍩"], ["emoji big", 50, 82, 26, "🧺"]
+        ],
+        spots: [[50,18,20], [42,34,16], [78,34,16], [63,54,16], [50,82,22]]
+      },
+      {
+        title: "第 5 關：最後的報紙",
+        hint: "右邊圖片有 5 個地方不一樣。這關過了就有神秘獎勵。",
+        bg: "street",
+        time: 44,
+        base: [
+          ["cloud", 28, 15, 18], ["cloud", 74, 18, 18], ["sign", 50, 28, 20, "NEWS"],
+          ["emoji", 23, 46, 20, "📰"], ["emoji", 40, 46, 20, "📰"], ["emoji", 57, 46, 20, "📰"], ["emoji", 75, 46, 20, "📰"],
+          ["emoji", 30, 68, 20, "📦"], ["emoji", 51, 68, 20, "📮"], ["emoji", 72, 68, 20, "📦"],
+          ["door", 50, 87, 20]
+        ],
+        rightChanges: [
+          ["cloud", 74, 18, 18], ["sign", 50, 28, 20, "???"],
+          ["emoji", 40, 46, 20, "🎟️"], ["emoji", 72, 68, 20, "🎁"], ["door", 50, 87, 20]
+        ],
+        specialRightStyle: {
+          0: "opacity:0.35;",
+          4: "background:#b5651d;"
+        },
+        spots: [[74,18,18], [50,28,20], [40,46,18], [72,68,18], [50,87,20]]
+      }
+    ];
+
+    let currentLevel = 0;
+    let found = 0;
+    let timeLeft = 0;
+    let timer = null;
+    let locked = false;
+
+    function goScreen(index) {
+      screens.forEach(screen => screen.classList.remove("active"));
+      document.getElementById(`screen${index}`).classList.add("active");
+    }
+
+    function startGame() {
+      currentLevel = 0;
+      goScreen(1);
+      loadLevel();
+    }
+
+    function loadLevel() {
+      locked = false;
+      found = 0;
+      clearInterval(timer);
+      leftPic.innerHTML = "";
+      rightPic.innerHTML = "";
+
+      const level = levels[currentLevel];
+      levelBadge.textContent = `第 ${currentLevel + 1} 關 / 共 5 關`;
+      foundBadge.textContent = `${found} / ${level.spots.length}`;
+      levelTitle.textContent = level.title;
+      levelHint.textContent = level.hint;
+      leftPic.className = `picture ${level.bg || ""}`;
+      rightPic.className = `picture ${level.bg || ""}`;
+
+      renderPicture(leftPic, level.base);
+      renderPicture(rightPic, level.base);
+      applyRightChanges(level);
+      addSpots(level);
+
+      timeLeft = level.time;
+      timeText.textContent = timeLeft;
+      timerBar.style.width = "100%";
+      startTimer(level.time);
+    }
+
+    function renderPicture(container, objects) {
+      objects.forEach(obj => {
+        const el = createObject(obj);
+        container.appendChild(el);
+      });
+    }
+
+    function createObject(obj) {
+      const [type, x, y, size, text] = obj;
+      const el = document.createElement("div");
+      el.className = `obj ${type}`;
+      el.style.left = `${x}%`;
+      el.style.top = `${y}%`;
+      if (text) el.textContent = text;
+      return el;
+    }
+
+    function applyRightChanges(level) {
+      level.rightChanges.forEach((change, index) => {
+        const el = createObject(change);
+        if (level.specialRightStyle && level.specialRightStyle[index]) {
+          el.style.cssText += level.specialRightStyle[index];
+        }
+        rightPic.appendChild(el);
+      });
+    }
+
+    function addSpots(level) {
+      level.spots.forEach((spotData, index) => {
+        const [x, y, r] = spotData;
+        const spot = document.createElement("div");
+        spot.className = "spot";
+        spot.dataset.index = index;
+        spot.style.left = `${x}%`;
+        spot.style.top = `${y}%`;
+        spot.style.width = `${r * 2}px`;
+        spot.style.height = `${r * 2}px`;
+        spot.addEventListener("click", (e) => {
+          e.stopPropagation();
+          correctSpot(spot, x, y, r);
+        });
+        rightPic.appendChild(spot);
+      });
+
+      rightPic.onclick = () => wrongTap();
+    }
+
+    function startTimer(total) {
+      timer = setInterval(() => {
+        timeLeft -= 0.1;
+        const percent = Math.max(0, timeLeft / total * 100);
+        timerBar.style.width = `${percent}%`;
+        timeText.textContent = Math.ceil(timeLeft);
+
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          failLevel();
+        }
+      }, 100);
+    }
+
+    function correctSpot(spot, x, y, r) {
+      if (locked || spot.classList.contains("found")) return;
+      spot.classList.add("found");
+      found += 1;
+      foundBadge.textContent = `${found} / ${levels[currentLevel].spots.length}`;
+
+      const ring = document.createElement("div");
+      ring.className = "hit-ring";
+      ring.style.left = `${x}%`;
+      ring.style.top = `${y}%`;
+      ring.style.width = `${r * 2.25}px`;
+      ring.style.height = `${r * 2.25}px`;
+      rightPic.appendChild(ring);
+      setTimeout(() => ring.remove(), 700);
+
+      showToast("找到了！");
+
+      if (found >= levels[currentLevel].spots.length) {
+        locked = true;
+        clearInterval(timer);
+        showToast("本關通過！");
+        setTimeout(() => {
+          currentLevel++;
+          if (currentLevel >= levels.length) {
+            showGlitchThenFinal();
+          } else {
+            loadLevel();
+          }
+        }, 950);
+      }
+    }
+
+    function wrongTap() {
+      if (locked) return;
+      showToast("不是這裡！扣時間");
+      timeLeft = Math.max(0, timeLeft - 2);
+      rightPic.style.transform = "translateX(-5px)";
+      setTimeout(() => rightPic.style.transform = "translateX(5px)", 70);
+      setTimeout(() => rightPic.style.transform = "translateX(0)", 140);
+    }
+
+    function failLevel() {
+      locked = true;
+      showToast("時間到！從第一關重來");
+      setTimeout(() => {
+        currentLevel = 0;
+        loadLevel();
+      }, 1200);
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.remove("show");
+      void toast.offsetWidth;
+      toast.classList.add("show");
+    }
+
+    function showGlitchThenFinal() {
+      goScreen(2);
+      const lines = [
+        "正在載入神秘獎勵……",
+        "獎勵不存在。",
+        "系統偵測：你真的玩到第五關了。",
+        "正在載入真正的邀請……"
+      ];
+      let i = 0;
+      glitchText.textContent = lines[0];
+      const glitchTimer = setInterval(() => {
+        i++;
+        if (i < lines.length) {
+          glitchText.textContent = lines[i];
+        } else {
+          clearInterval(glitchTimer);
+          goScreen(3);
+        }
+      }, 1050);
+    }
+
+    function restart() {
+      clearInterval(timer);
+      currentLevel = 0;
+      found = 0;
+      locked = false;
+      leftPic.innerHTML = "";
+      rightPic.innerHTML = "";
+      goScreen(0);
+    }
+
+    function shareText() {
+      const text = "全台只有 1% 的人能通關，我剛剛真的玩到最後才發現被釣到了。淡江資傳第25屆畢業成果展《倒帶前行》校外展 2026/5/22–5/24 剝皮寮歷史街區。IG：@rewind.fwd";
+
+      if (navigator.share) {
+        navigator.share({
+          title: "全台只有 1% 的人能通關",
+          text: text,
+          url: location.href
+        });
+      } else {
+        navigator.clipboard.writeText(text + "\n" + IG_URL).then(() => {
+          alert("分享文字已複製！快貼給下一個挑戰者。");
+        });
+      }
+    }
+  </script>
+</body>
+</html>
